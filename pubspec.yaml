@@ -82,6 +82,7 @@ dependencies:
 
   #kiosk mode
   device_policy_manager:
+  flutter_lock_task:
 
 
 

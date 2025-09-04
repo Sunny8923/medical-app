@@ -3,12 +3,14 @@ import 'package:PatientTabletApp/screen_saver/screen_saveradd.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_lock_task/flutter_lock_task.dart';
 import 'package:hive_flutter/adapters.dart';
 import 'package:permission_handler/permission_handler.dart';
 import 'package:provider/provider.dart';
 import 'check connection/connectivityProvider.dart';
 import 'splash_screen.dart';
 import 'widgets/Inactivity_detector.dart';
+import 'package:device_policy_manager/device_policy_manager.dart';
 
 final String localUserID = math.Random().nextInt(10000).toString();
 
@@ -81,11 +83,35 @@ class MyApp extends StatefulWidget {
 
 class _MyAppState extends State<MyApp> {
   final GlobalKey<NavigatorState> navigatorKey = GlobalKey<NavigatorState>();
+  bool _isAdmin = false;
+  final FlutterLockTask _lockTask = FlutterLockTask();
 
   @override
   void initState() {
     super.initState();
     _initializeInactivityDetection();
+    _startKiosk();
+    hideSystemUI();
+  }
+
+  void hideSystemUI() {
+    SystemChrome.setEnabledSystemUIMode(
+      SystemUiMode.immersiveSticky,
+    );
+  }
+
+  Future<void> _startKiosk() async {
+    try {
+      // Start lock task mode automatically
+      bool started = await _lockTask.startLockTask();
+      if (started) {
+        debugPrint("🔒 Kiosk mode started successfully");
+      } else {
+        debugPrint("❌ Failed to start kiosk mode");
+      }
+    } catch (e) {
+      debugPrint("Error starting kiosk mode: $e");
+    }
   }
 
   void _initializeInactivityDetection() {
@@ -116,10 +142,14 @@ class _MyAppState extends State<MyApp> {
 
   @override
   Widget build(BuildContext context) {
-    return MaterialApp(
-      navigatorKey: navigatorKey,
-      debugShowCheckedModeBanner: false,
-      home: const SplashScreen(), // Uncomment this for production
+    // ignore: deprecated_member_use
+    return WillPopScope(
+      onWillPop: () async => false, // disables back button
+      child: MaterialApp(
+        navigatorKey: navigatorKey,
+        debugShowCheckedModeBanner: false,
+        home: const SplashScreen(),
+      ),
     );
   }
 }
