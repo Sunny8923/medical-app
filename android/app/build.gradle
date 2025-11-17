@@ -12,7 +12,7 @@ plugins {
 android {
     namespace = "com.example.tablet_degim"
     compileSdk = flutter.compileSdkVersion
-    ndkVersion = '25.1.8937393'
+    ndkVersion = '26.1.10909125'
 
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_1_8
@@ -42,7 +42,7 @@ android {
     android {
 
         defaultConfig {
-            minSdkVersion 21
+            minSdkVersion flutter.minSdkVersion
         }
     }
 

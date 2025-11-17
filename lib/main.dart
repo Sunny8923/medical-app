@@ -174,7 +174,9 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
         if (navigatorKey.currentState != null) {
           navigatorKey.currentState!.push(
             MaterialPageRoute(
-              builder: (context) => const ImageCarousel(),
+              builder: (context) => const ImageCarousel(
+                reportUrl: 'xyz',
+              ),
             ),
           );
         }

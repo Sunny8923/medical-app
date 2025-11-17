@@ -827,7 +827,9 @@ class ConnectingScreen extends StatefulWidget {
     super.key,
     required this.token,
     required this.speciality,
-    required this.sessionId, Map<String, dynamic>? doctorDetails, String? qrCodeId,
+    required this.sessionId,
+    Map<String, dynamic>? doctorDetails,
+    String? qrCodeId,
   });
 
   @override
@@ -975,7 +977,8 @@ class _ConnectingScreenState extends State<ConnectingScreen>
 
   // Function to check consultation status
   Future<void> _checkConsultationStatus(String sessionId) async {
-    _debugData['status_check_count'] = (_debugData['status_check_count'] ?? 0) + 1;
+    _debugData['status_check_count'] =
+        (_debugData['status_check_count'] ?? 0) + 1;
 
     if (sessionId.isEmpty) {
       print("❌ STATUS CHECK ERROR: Empty session ID");
@@ -987,10 +990,12 @@ class _ConnectingScreenState extends State<ConnectingScreen>
       print("📋 STATUS CHECK REQUEST");
       print("📊 Session ID: $sessionId");
       print("📊 Check Count: ${_debugData['status_check_count']}");
-      print("📊 URL: $baseapi/patient/request_consultation_status?session_id=$sessionId");
+      print(
+          "📊 URL: $baseapi/patient/request_consultation_status?session_id=$sessionId");
 
       var response = await http.get(
-        Uri.parse("$baseapi/patient/request_consultation_status?session_id=$sessionId"),
+        Uri.parse(
+            "$baseapi/patient/request_consultation_status?session_id=$sessionId"),
         headers: {
           'Authorization': 'Bearer ${widget.token}',
         },
@@ -1008,7 +1013,8 @@ class _ConnectingScreenState extends State<ConnectingScreen>
 
           print("📊 STATUS UPDATE: $status");
           print("📊 Has Meeting ID: ${jsonResponse.containsKey('meeting_id')}");
-          print("📊 Has Doctor Details: ${jsonResponse.containsKey('accepted_doctor_id')}");
+          print(
+              "📊 Has Doctor Details: ${jsonResponse.containsKey('accepted_doctor_id')}");
           print("📊 Response Keys: ${jsonResponse.keys.toList()}");
 
           switch (status) {
@@ -1023,7 +1029,8 @@ class _ConnectingScreenState extends State<ConnectingScreen>
                 } else {
                   if (mounted) {
                     setState(() {
-                      errorMessage = "Session: $status\nTime remaining: $timeRemaining seconds";
+                      errorMessage =
+                          "Session: $status\nTime remaining: $timeRemaining seconds";
                     });
                   }
                 }
@@ -1069,11 +1076,11 @@ class _ConnectingScreenState extends State<ConnectingScreen>
     }
   }
 
-  Future<void> _handleAcceptedStatus(Map<String, dynamic> jsonResponse, String sessionId) async {
+  Future<void> _handleAcceptedStatus(
+      Map<String, dynamic> jsonResponse, String sessionId) async {
     if (jsonResponse.containsKey('meeting_id') &&
         jsonResponse.containsKey('accepted_doctor_id') &&
         jsonResponse.containsKey('patient_id')) {
-
       var userBox = await Hive.openBox('userBox');
       int? savedPatientId = userBox.get('patientId');
       int responsePatientId = jsonResponse['patient_id'];
@@ -1200,7 +1207,8 @@ class _ConnectingScreenState extends State<ConnectingScreen>
         print("[RETRY CONSULTATION SUCCESS] Consultation retry successful");
         return true;
       } else {
-        print("[RETRY CONSULTATION ERROR] Failed with status: ${response.statusCode}");
+        print(
+            "[RETRY CONSULTATION ERROR] Failed with status: ${response.statusCode}");
         return false;
       }
     } catch (e) {
@@ -1208,7 +1216,6 @@ class _ConnectingScreenState extends State<ConnectingScreen>
       return false;
     }
   }
-
 
   void _handleWaitButtonClick() async {
     if (isWaitingForResponse) {
@@ -1236,15 +1243,18 @@ class _ConnectingScreenState extends State<ConnectingScreen>
           // Cancel existing timer first
           statusCheckTimer?.cancel();
 
-          print("[WAIT BUTTON] Restarting status check timer for session: $sessionId");
+          print(
+              "[WAIT BUTTON] Restarting status check timer for session: $sessionId");
 
           // Restart the status check timer
-          statusCheckTimer = Timer.periodic(const Duration(seconds: 3), (timer) {
+          statusCheckTimer =
+              Timer.periodic(const Duration(seconds: 3), (timer) {
             if (sessionId != null && sessionId!.isNotEmpty && mounted) {
               print("[TIMER] Checking status for session: $sessionId");
               _checkConsultationStatus(sessionId!);
             } else {
-              print("[TIMER] Canceling timer - session invalid or widget disposed");
+              print(
+                  "[TIMER] Canceling timer - session invalid or widget disposed");
               timer.cancel();
             }
           });
@@ -1290,7 +1300,8 @@ class _ConnectingScreenState extends State<ConnectingScreen>
     Navigator.pushReplacement(
       context,
       MaterialPageRoute(
-        builder: (context) => SupportScreen(token: widget.token, sessionid: sessionId ?? ''),
+        builder: (context) =>
+            SupportScreen(token: widget.token, sessionid: sessionId ?? ''),
       ),
     );
   }
@@ -1354,7 +1365,8 @@ class _ConnectingScreenState extends State<ConnectingScreen>
       print("🔶 API URL: $baseapi/patient/request_consultation");
       print("📊 Original Speciality: ${widget.speciality}");
       print("📊 Mapped Speciality ID: $mappedSpecialityId");
-      print("📊 Has Existing Session: ${sessionId != null && sessionId!.isNotEmpty}");
+      print(
+          "📊 Has Existing Session: ${sessionId != null && sessionId!.isNotEmpty}");
       print("📊 Enterprise ID: $enterpriseId");
 
       // Send the request
@@ -1460,7 +1472,6 @@ class _ConnectingScreenState extends State<ConnectingScreen>
     }
   }
 
-
   void _showCancelledDialog() {
     showDialog(
       context: context,
@@ -1475,7 +1486,9 @@ class _ConnectingScreenState extends State<ConnectingScreen>
                 Navigator.of(context).pop();
                 Navigator.pushReplacement(
                   context,
-                  MaterialPageRoute(builder: (context) => const ImageCarousel()),
+                  MaterialPageRoute(
+                      builder: (context) =>
+                          const ImageCarousel(reportUrl: 'xyz')),
                 );
               },
               child: const Text("OK"),
@@ -1525,42 +1538,47 @@ class _ConnectingScreenState extends State<ConnectingScreen>
               ElevatedButton(
                 onPressed: isWaitingForResponse ? null : _handleWaitButtonClick,
                 style: ElevatedButton.styleFrom(
-                  padding: const EdgeInsets.symmetric(horizontal: 30, vertical: 15),
-                  backgroundColor: isWaitingForResponse ? Colors.grey : Colors.blue,
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 30, vertical: 15),
+                  backgroundColor:
+                      isWaitingForResponse ? Colors.grey : Colors.blue,
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(12),
                   ),
                 ),
                 child: isWaitingForResponse
                     ? const Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    SizedBox(
-                      width: 16,
-                      height: 16,
-                      child: CircularProgressIndicator(
-                        strokeWidth: 2,
-                        valueColor: AlwaysStoppedAnimation<Color>(Colors.white),
-                      ),
-                    ),
-                    SizedBox(width: 8),
-                    Text(
-                      "Please wait...",
-                      style: TextStyle(fontSize: 16, color: Colors.white),
-                    ),
-                  ],
-                )
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          SizedBox(
+                            width: 16,
+                            height: 16,
+                            child: CircularProgressIndicator(
+                              strokeWidth: 2,
+                              valueColor:
+                                  AlwaysStoppedAnimation<Color>(Colors.white),
+                            ),
+                          ),
+                          SizedBox(width: 8),
+                          Text(
+                            "Please wait...",
+                            style: TextStyle(fontSize: 16, color: Colors.white),
+                          ),
+                        ],
+                      )
                     : const Text(
-                  "Wait",
-                  style: TextStyle(fontSize: 16, color: Colors.white),
-                ),
+                        "Wait",
+                        style: TextStyle(fontSize: 16, color: Colors.white),
+                      ),
               ),
               const SizedBox(width: 20),
               ElevatedButton(
                 onPressed: isWaitingForResponse ? null : _navigateToSupport,
                 style: ElevatedButton.styleFrom(
-                  padding: const EdgeInsets.symmetric(horizontal: 30, vertical: 15),
-                  backgroundColor: isWaitingForResponse ? Colors.grey : Colors.green,
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 30, vertical: 15),
+                  backgroundColor:
+                      isWaitingForResponse ? Colors.grey : Colors.green,
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(12),
                   ),
@@ -1597,10 +1615,10 @@ class _ConnectingScreenState extends State<ConnectingScreen>
           children: [
             // Show different UI based on status
             if (isExpired)
-            // Expired status UI with Wait and Support buttons
+              // Expired status UI with Wait and Support buttons
               _buildExpiredUI(screenWidth, screenHeight)
             else
-            // Default original UI
+              // Default original UI
               Column(
                 children: [
                   Expanded(
@@ -1655,7 +1673,8 @@ class _ConnectingScreenState extends State<ConnectingScreen>
                           // Status message
                           if (errorMessage.isNotEmpty)
                             Padding(
-                              padding: const EdgeInsets.symmetric(horizontal: 40),
+                              padding:
+                                  const EdgeInsets.symmetric(horizontal: 40),
                               child: Text(
                                 errorMessage,
                                 style: TextStyle(
@@ -1670,7 +1689,8 @@ class _ConnectingScreenState extends State<ConnectingScreen>
 
                           // Loading indicator
                           CircularProgressIndicator(
-                            valueColor: AlwaysStoppedAnimation<Color>(Colors.blue.shade600),
+                            valueColor: AlwaysStoppedAnimation<Color>(
+                                Colors.blue.shade600),
                           ),
                         ],
                       ),
@@ -1689,7 +1709,9 @@ class _ConnectingScreenState extends State<ConnectingScreen>
                           statusCheckTimer?.cancel();
                           Navigator.pushReplacement(
                             context,
-                            MaterialPageRoute(builder: (context) => const ImageCarousel()),
+                            MaterialPageRoute(
+                                builder: (context) =>
+                                    const ImageCarousel(reportUrl: 'xyz')),
                           );
                         },
                         style: ElevatedButton.styleFrom(
@@ -1745,7 +1767,8 @@ class SupportScreen extends StatefulWidget {
   final String token;
   final String sessionid;
 
-  const SupportScreen({super.key, required this.token, required this.sessionid});
+  const SupportScreen(
+      {super.key, required this.token, required this.sessionid});
 
   @override
   _SupportScreenState createState() => _SupportScreenState();
@@ -1771,7 +1794,7 @@ class _SupportScreenState extends State<SupportScreen> {
         Navigator.pushReplacement(
           context,
           MaterialPageRoute(
-            builder: (context) => const ImageCarousel(),
+            builder: (context) => const ImageCarousel(reportUrl: 'xyz'),
           ),
         );
       }
@@ -1835,4 +1858,3 @@ class _SupportScreenState extends State<SupportScreen> {
     );
   }
 }
-

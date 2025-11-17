@@ -63,6 +63,7 @@ class AuthenticationService {
 
         // Save enterprise_id from API response
         await _saveEnterpriseIdFromResponse(data);
+        await _saveDeviceIdFromResponse(data);
 
         return AuthResult.success("Login successful");
       } else {
@@ -88,6 +89,22 @@ class AuthenticationService {
     } else {
       debugPrint("⚠️ Enterprise ID not found in API response");
       debugPrint("Available fields: ${data.keys.toList()}");
+    }
+  }
+
+  static Future<void> _saveDeviceIdFromResponse(
+      Map<String, dynamic> data) async {
+    if (data.containsKey("device_id")) {
+      await SharedPreferencesService.setDeviceId(data["device_id"].toString());
+      debugPrint("✅ Device ID saved: ${data['device_id']}");
+    } else if (data.containsKey("user") &&
+        data["user"].containsKey("device_id")) {
+      await SharedPreferencesService.setDeviceId(
+          data["user"]["device_id"].toString());
+      debugPrint(
+          "✅ Device ID saved from user object: ${data['user']['device_id']}");
+    } else {
+      debugPrint("⚠️ Device ID not found in API response");
     }
   }
 }

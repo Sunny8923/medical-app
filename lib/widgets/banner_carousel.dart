@@ -14,11 +14,11 @@ class _BannerCarouselState extends State<BannerCarousel> {
 
   // List of 5 sample banner images
   final List<String> bannerImages = [
-    'assets/banners/1.png',
-    'assets/banners/2.png',
-    'assets/banners/3.png',
-    'assets/banners/4.png',
-    'assets/banners/5.png',
+    'assets/banners/bannerAd.png',
+    // 'assets/banners/2.png',
+    // 'assets/banners/3.png',
+    // 'assets/banners/4.png',
+    // 'assets/banners/5.png',
   ];
 
   @override

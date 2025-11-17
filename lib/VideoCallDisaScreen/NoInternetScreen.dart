@@ -4,21 +4,21 @@ import '../screen_saver/screen_saveradd.dart';
 
 import 'dart:async';
 
-
 class NoInternetScreen extends StatefulWidget {
   const NoInternetScreen({super.key});
 
   @override
   State<NoInternetScreen> createState() => _NoInternetScreenState();
 }
+
 class _NoInternetScreenState extends State<NoInternetScreen> {
   //int _countdown = 10;
- // Timer? _timer;
+  // Timer? _timer;
 
   @override
   void initState() {
     super.initState();
-   // _startCountdown();
+    // _startCountdown();
   }
 
   // void _startCountdown() {
@@ -37,7 +37,8 @@ class _NoInternetScreenState extends State<NoInternetScreen> {
   void _navigateToImageCarousel() {
     Navigator.pushReplacement(
       context,
-      MaterialPageRoute(builder: (context) => const ImageCarousel()),
+      MaterialPageRoute(
+          builder: (context) => const ImageCarousel(reportUrl: 'xyz')),
     );
   }
 
@@ -59,7 +60,8 @@ class _NoInternetScreenState extends State<NoInternetScreen> {
             const SizedBox(height: 20),
             const Text(
               'No Internet Connection',
-              style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold,color: Colors.red),
+              style: TextStyle(
+                  fontSize: 20, fontWeight: FontWeight.bold, color: Colors.red),
             ),
             const SizedBox(height: 10),
             const Text(
@@ -78,7 +80,8 @@ class _NoInternetScreenState extends State<NoInternetScreen> {
                 elevation: 5,
                 backgroundColor: Colors.red,
                 foregroundColor: Colors.white,
-                padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(10),
                 ),

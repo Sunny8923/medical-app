@@ -27,8 +27,10 @@ class _NoDoctorScreenState extends State<NoDoctorScreen> {
         setState(() => countdown--);
       } else {
         _timer?.cancel();
-        Navigator.pushReplacement(context,
-            MaterialPageRoute(builder: (context) => const ImageCarousel()));
+        Navigator.pushReplacement(
+            context,
+            MaterialPageRoute(
+                builder: (context) => const ImageCarousel(reportUrl: 'xyz')));
       }
     });
   }

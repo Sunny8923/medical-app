@@ -12,8 +12,11 @@ class NavigationService {
     try {
       bool isLoggedIn = await SharedPreferencesService.isLoggedIn();
 
-      Widget destination =
-          isLoggedIn ? const ImageCarousel() : const LoginScreen();
+      Widget destination = isLoggedIn
+          ? const ImageCarousel(
+              reportUrl: 'xyz',
+            )
+          : const LoginScreen();
 
       if (context.mounted) {
         Navigator.pushReplacement(

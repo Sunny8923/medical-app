@@ -39,11 +39,15 @@ class _PaymentScreenState extends State<PaymentScreen> {
 
   bool _isLoading = false;
   PaymentResponse? _currentPaymentData;
-  String? _mappedSpecialityId;
+
+  late TextEditingController _nameController;
+
+  bool _expirationHandled = false; // Prevent double dialog
 
   @override
   void initState() {
     super.initState();
+    _nameController = TextEditingController(text: widget.name);
     _initializeServices();
   }
 
@@ -53,12 +57,10 @@ class _PaymentScreenState extends State<PaymentScreen> {
 
     _paymentSubscription = _paymentService.paymentStream.listen(
       _handlePaymentUpdate,
-      onError: (error) => print("Payment stream error: $error"),
     );
 
     _errorSubscription = _paymentService.errorStream.listen(
       _handleError,
-      onError: (error) => print("Error stream error: $error"),
     );
 
     _expirationSubscription = _timerService.expirationStream.listen(
@@ -80,21 +82,28 @@ class _PaymentScreenState extends State<PaymentScreen> {
 
   void _handleError(String error) {
     if (!mounted) return;
-
     _showErrorMessage(error);
   }
 
   void _handleTimerExpiration() {
-    if (!mounted) return;
+    if (!mounted || _expirationHandled) return;
+    _expirationHandled = true;
 
     PaymentDialogs.showExpirationDialog(
       context: context,
-      onTryAgain: () => _generateQRCode(),
+      onTryAgain: () {
+        _expirationHandled = false;
+        _generateQRCode();
+      },
       onCancel: () => _navigateToHome(),
     );
   }
 
   Future<void> _generateQRCode() async {
+    // Cancel previous monitoring to avoid duplicates
+    _paymentService.stopPaymentMonitoring();
+    _timerService.stopTimer();
+
     if (mounted) {
       setState(() {
         _isLoading = true;
@@ -108,54 +117,55 @@ class _PaymentScreenState extends State<PaymentScreen> {
         specialityId: widget.specialityId,
       );
 
-      if (mounted) {
-        setState(() {
-          _currentPaymentData = paymentData;
-          _isLoading = false;
-        });
+      if (!mounted) return;
 
-        // Start timer and payment monitoring
-        _timerService.startTimer();
-        _paymentService.startPaymentStatusCheck(paymentData.qrCodeId!);
+      setState(() {
+        _currentPaymentData = paymentData;
+        _isLoading = false;
+      });
 
-        // Show QR code dialog
-        _showQRCodeDialog();
+      if (paymentData.qrCodeUrl == null || paymentData.qrCodeUrl!.isEmpty) {
+        _showErrorMessage("QR not available. Try again.");
+        return;
       }
+
+      _timerService.startTimer();
+      _paymentService.startPaymentStatusCheck(paymentData.qrCodeId!);
+
+      _showQRCodeDialog();
     } catch (e) {
       if (mounted) {
-        setState(() {
-          _isLoading = false;
-        });
+        setState(() => _isLoading = false);
         _showErrorMessage("Failed to generate QR code: $e");
       }
     }
   }
 
   void _showQRCodeDialog() {
-    if (_currentPaymentData?.qrCodeUrl == null) {
-      _showErrorMessage("QR Code not available. Please generate again.");
+    final qr = _currentPaymentData?.qrCodeUrl;
+
+    if (qr == null || qr.isEmpty) {
+      _showErrorMessage("QR Code missing. Please regenerate.");
       return;
     }
 
     PaymentDialogs.showQRCodeDialog(
       context: context,
-      qrCodeUrl: _currentPaymentData!.qrCodeUrl!,
+      qrCodeUrl: qr,
       timerStream: _timerService.timerStream,
       onClose: () {
-        // Optional: Handle dialog close
+        // Stop monitoring when user closes QR dialog
+        _paymentService.stopPaymentMonitoring();
+        _timerService.stopTimer();
       },
     );
   }
 
   Future<void> _handlePaymentSuccess(PaymentResponse paymentData) async {
-    print("✅ Payment Successful! Processing...");
-
     try {
-      // Stop all monitoring
       _timerService.stopTimer();
       _paymentService.stopPaymentMonitoring();
 
-      // Verify payment
       bool verificationSuccess = await _paymentService.verifyPayment(
         token: widget.token,
         paymentId: paymentData.qrCodeId ?? '',
@@ -164,25 +174,19 @@ class _PaymentScreenState extends State<PaymentScreen> {
       );
 
       if (verificationSuccess) {
-        // Get session ID
         String? sessionId = await _paymentService.getSessionId(
           token: widget.token,
           qrCodeId: paymentData.qrCodeId!,
         );
 
-        // Navigate to connecting screen
         _navigateToConnectingScreen(sessionId ?? '');
-        print("🔍 Session ID: $sessionId");
-        print("🔍 QR Code ID: ${paymentData.qrCodeId}");
       } else {
-        // Show pending payment dialog if verification failed
         PaymentDialogs.showPendingPaymentDialog(
           context: context,
           onGoBack: () => _navigateToHome(),
         );
       }
     } catch (e) {
-      print('❌ Error handling payment success: $e');
       PaymentDialogs.showPendingPaymentDialog(
         context: context,
         onGoBack: () => _navigateToHome(),
@@ -193,16 +197,12 @@ class _PaymentScreenState extends State<PaymentScreen> {
   void _navigateToConnectingScreen(String sessionId) {
     if (!mounted) return;
 
-    print("🚀 Navigating to connecting screen");
-    print("🔍 Session ID: $sessionId");
-    print("🔍 Specialty ID: ${_mappedSpecialityId ?? widget.specialityId}");
-
     Navigator.pushReplacement(
       context,
       MaterialPageRoute(
         builder: (context) => ConnectingScreen(
           token: widget.token,
-          speciality: _mappedSpecialityId ?? widget.specialityId.trim(),
+          speciality: widget.specialityId.trim(),
           sessionId: sessionId,
           qrCodeId: _currentPaymentData?.qrCodeId,
         ),
@@ -215,7 +215,9 @@ class _PaymentScreenState extends State<PaymentScreen> {
 
     Navigator.pushReplacement(
       context,
-      MaterialPageRoute(builder: (context) => const ImageCarousel()),
+      MaterialPageRoute(
+        builder: (context) => const ImageCarousel(reportUrl: 'xyz'),
+      ),
     );
   }
 
@@ -229,15 +231,12 @@ class _PaymentScreenState extends State<PaymentScreen> {
 
   @override
   void dispose() {
-    print("🧹 Cleaning up payment screen resources");
-
     _paymentSubscription.cancel();
     _errorSubscription.cancel();
     _expirationSubscription.cancel();
-
     _paymentService.dispose();
     _timerService.dispose();
-
+    _nameController.dispose();
     super.dispose();
   }
 
@@ -312,33 +311,16 @@ class _PaymentScreenState extends State<PaymentScreen> {
   Widget _buildDoctorAvatars() {
     return Row(
       children: [
-        ...List.generate(
-            3,
-            (index) => Padding(
-                  padding: const EdgeInsets.only(right: 6.0),
-                  child: CircleAvatar(
-                    radius: 20,
-                    backgroundColor: Colors.grey[300],
-                    backgroundImage:
-                        AssetImage('assets/doctor/d${index + 1}.jpg'),
-                    onBackgroundImageError: (_, __) {
-                      debugPrint(
-                          "Image assets/doctor/d${index + 1}.jpg not found");
-                    },
-                    child: ClipOval(
-                      child: Image.asset(
-                        'assets/doctor/d${index + 1}.jpg',
-                        fit: BoxFit.cover,
-                        errorBuilder: (context, error, stackTrace) {
-                          return Image.asset(
-                            'assets/doctor/placeholder.jpg',
-                            fit: BoxFit.cover,
-                          );
-                        },
-                      ),
-                    ),
-                  ),
-                )),
+        for (int i = 1; i <= 3; i++)
+          Padding(
+            padding: const EdgeInsets.only(right: 6.0),
+            child: CircleAvatar(
+              radius: 20,
+              backgroundColor: Colors.grey[300],
+              backgroundImage: AssetImage('assets/doctor/d$i.jpg'),
+              onBackgroundImageError: (_, __) {},
+            ),
+          ),
         const CircleAvatar(
           radius: 20,
           backgroundColor: Colors.grey,
@@ -362,7 +344,6 @@ class _PaymentScreenState extends State<PaymentScreen> {
               child: Text(
                 '93% of users found online consultation helpful',
                 style: TextStyle(fontSize: 14),
-                softWrap: true,
               ),
             ),
           ],
@@ -376,7 +357,6 @@ class _PaymentScreenState extends State<PaymentScreen> {
               child: Text(
                 'Consultation will happen only on mobile app',
                 style: TextStyle(fontSize: 14),
-                softWrap: true,
               ),
             ),
           ],
@@ -395,7 +375,7 @@ class _PaymentScreenState extends State<PaymentScreen> {
         ),
         const SizedBox(height: 5),
         TextField(
-          controller: TextEditingController(text: widget.name),
+          controller: _nameController,
           enabled: false,
           decoration: const InputDecoration(
             border: OutlineInputBorder(),

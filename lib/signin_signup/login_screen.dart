@@ -88,7 +88,8 @@ class _LoginScreenState extends State<LoginScreen> {
     if (mounted) {
       Navigator.pushReplacement(
         context,
-        MaterialPageRoute(builder: (_) => const ImageCarousel()),
+        MaterialPageRoute(
+            builder: (_) => const ImageCarousel(reportUrl: 'xyz')),
       );
     }
   }
@@ -133,7 +134,8 @@ class _LoginScreenState extends State<LoginScreen> {
       if (context.mounted) {
         Navigator.pushReplacement(
           context,
-          MaterialPageRoute(builder: (_) => const ImageCarousel()),
+          MaterialPageRoute(
+              builder: (_) => const ImageCarousel(reportUrl: 'xyz')),
         );
       }
     } else {

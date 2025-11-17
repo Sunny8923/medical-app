@@ -51,7 +51,18 @@ class SharedPreferencesService {
     debugPrint("🔍 DEBUG: All SharedPreferences data:");
     for (String key in keys) {
       dynamic value = prefs.get(key);
+
       debugPrint("🔑 $key: $value (${value.runtimeType})");
     }
+  }
+
+  static Future<void> setDeviceId(String deviceId) async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setString("device_id", deviceId);
+  }
+
+  static Future<String?> getDeviceId() async {
+    final prefs = await SharedPreferences.getInstance();
+    return prefs.getString("device_id");
   }
 }

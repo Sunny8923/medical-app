@@ -132,7 +132,8 @@ class _BookingConfirmationScreenState extends State<BookingConfirmationScreen>
     try {
       Navigator.pushReplacement(
         context,
-        MaterialPageRoute(builder: (context) => const ImageCarousel()),
+        MaterialPageRoute(
+            builder: (context) => const ImageCarousel(reportUrl: 'xyz')),
       );
     } catch (e) {
       if (mounted) {
